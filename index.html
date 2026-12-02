@@ -423,6 +423,27 @@
 
 
   /* carrousel photos */
+
+  /* QC / analyse labo */
+  .qc{background:var(--cream-soft);border-block:1px solid var(--line);}
+  .qc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:44px;align-items:start;}
+  .qc-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:0.9rem;}
+  .qc-table th{background:var(--ink);color:var(--cream);font-weight:700;font-size:0.78rem;letter-spacing:.04em;text-align:start;padding:11px 14px;}
+  .qc-table td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top;}
+  .qc-table tr.grp td{background:var(--cream);font-weight:800;font-size:0.78rem;letter-spacing:.05em;color:var(--terracotta);}
+  .qc-table td.ok{font-weight:800;color:#2F6B3A;white-space:nowrap;}
+  .qc-table td.ok::before{content:"✓ ";}
+  .qc-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;margin-top:22px;}
+  .qc-meta div{font-size:0.82rem;color:var(--ink-soft);}
+  .qc-meta strong{display:block;font-size:0.95rem;color:var(--ink);}
+  .qc-doc{display:block;border:1px solid var(--line);background:#fff;padding:10px;box-shadow:0 10px 30px rgba(36,29,24,.10);}
+  .qc-doc img{display:block;width:100%;height:auto;}
+  .qc-verdict{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-weight:800;color:#2F6B3A;}
+  .qc-verdict svg{flex-shrink:0;}
+  .qc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .qc-actions .btn{padding:10px 16px;font-size:0.85rem;}
+  .qc-note{font-size:0.78rem;color:var(--ink-soft);margin-top:12px;}
+  @media (max-width:860px){.qc-grid{grid-template-columns:minmax(0,1fr);gap:30px;}.qc-doc{max-width:420px;margin:0 auto;}}
   .gallery{background:var(--cream-soft);overflow:hidden;}
   .car{position:relative;}
   .car-track{
@@ -591,6 +612,7 @@ fbq('track','PageView');
     <nav class="primary" id="mainNav">
       <a href="#product" data-lang="ar">المنتج</a><a href="#product" data-lang="fr">Le produit</a>
       <a href="#usage" data-lang="ar">الاستعمال</a><a href="#usage" data-lang="fr">Utilisation</a>
+      <a href="#analyse" data-lang="ar">التحليل</a><a href="#analyse" data-lang="fr">Analyse</a>
       <a href="#shop" data-lang="ar">الأسعار</a><a href="#shop" data-lang="fr">Tarifs</a>
       <a href="#appli" data-lang="ar">التطبيق</a><a href="#appli" data-lang="fr">L'appli</a>
       <a href="#faq" data-lang="ar">الأسئلة</a><a href="#faq" data-lang="fr">FAQ</a>
@@ -919,6 +941,63 @@ fbq('track','PageView');
     </div>
   </section>
 
+  <!-- ANALYSE LABO -->
+  <section class="qc" id="analyse">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-tag" data-lang="ar">مراقبة الجودة</div>
+        <div class="section-tag" data-lang="fr">Contrôle qualité</div>
+        <h2 class="section-title">
+          <span data-lang="ar">تحليل مخبري: مطابق</span>
+          <span data-lang="fr">Analysé en laboratoire : conforme</span>
+        </h2>
+        <p style="color:var(--ink-soft);margin:14px 0 0">
+          <span data-lang="ar">تم تحليل دفعة Sokkar Stop (30 مل) من طرف مخابر MEDICKA بنابل، تونس، وتبيّن أنها مطابقة للمعايير.</span>
+          <span data-lang="fr">Le lot de Sokkar Stop (flacon 30 ml) a été analysé par les Laboratoires MEDICKA (Nabeul, Tunisie) et déclaré conforme aux normes.</span>
+        </p>
+      </div>
+      <div class="qc-grid">
+        <div>
+          <table class="qc-table">
+            <thead><tr>
+              <th><span data-lang="ar">التحليل</span><span data-lang="fr">Analyse</span></th>
+              <th><span data-lang="ar">المعيار</span><span data-lang="fr">Norme</span></th>
+              <th><span data-lang="ar">النتيجة</span><span data-lang="fr">Résultat</span></th>
+            </tr></thead>
+            <tbody>
+            <tr class="grp"><td colspan="3"><span data-lang="ar">المميّزات الحسّية</span><span data-lang="fr">Caractères organoleptiques</span></td></tr>
+            <tr><td><span data-lang="ar">المظهر</span><span data-lang="fr">Aspect</span></td><td><span data-lang="ar">معلّق بني</span><span data-lang="fr">Suspension brune</span></td><td class="ok"><span data-lang="ar">مطابق</span><span data-lang="fr">Conforme</span></td></tr>
+            <tr><td><span data-lang="ar">الرائحة</span><span data-lang="fr">Odeur</span></td><td><span data-lang="ar">مميّزة</span><span data-lang="fr">Caractéristique</span></td><td class="ok"><span data-lang="ar">مطابق</span><span data-lang="fr">Conforme</span></td></tr>
+            <tr><td><span data-lang="ar">الطعم</span><span data-lang="fr">Goût</span></td><td><span data-lang="ar">مميّز</span><span data-lang="fr">Caractéristique</span></td><td class="ok"><span data-lang="ar">مطابق</span><span data-lang="fr">Conforme</span></td></tr>
+            <tr class="grp"><td colspan="3"><span data-lang="ar">الفحوص الفيزيائية والكيميائية</span><span data-lang="fr">Essais physico-chimiques</span></td></tr>
+            <tr><td><span data-lang="ar">الحجم القابل للاستخراج</span><span data-lang="fr">Volume extractible</span></td><td><span data-lang="ar">29,4 – 30,6 مل</span><span data-lang="fr">29,4 – 30,6 ml</span></td><td class="ok"><span data-lang="ar">مطابق</span><span data-lang="fr">Conforme</span></td></tr>
+            <tr><td><span data-lang="ar">درجة الحموضة (pH)</span><span data-lang="fr">pH</span></td><td><span data-lang="ar">3 – 5</span><span data-lang="fr">3 – 5</span></td><td class="ok"><span data-lang="ar">4,40</span><span data-lang="fr">4,40</span></td></tr>
+            <tr class="grp"><td colspan="3"><span data-lang="ar">الفحوص الميكروبيولوجية</span><span data-lang="fr">Essais microbiologiques</span></td></tr>
+            <tr><td><span data-lang="ar">الفلورا الكلية</span><span data-lang="fr">Flore totale</span></td><td><span data-lang="ar">≤ 10⁴ وحدة/مل</span><span data-lang="fr">≤ 10⁴ UFC/ml</span></td><td class="ok"><span data-lang="ar">&lt; 1 وحدة/مل</span><span data-lang="fr">&lt; 1 UFC/ml</span></td></tr>
+            <tr><td><span data-lang="ar">الإشريكية القولونية (E. coli)</span><span data-lang="fr">Escherichia coli</span></td><td><span data-lang="ar">غائبة</span><span data-lang="fr">Absent</span></td><td class="ok"><span data-lang="ar">غائبة</span><span data-lang="fr">Absent</span></td></tr>
+            </tbody>
+          </table>
+          <div class="qc-meta">
+            <div><strong>26132601</strong><span data-lang="ar">رقم الدفعة</span><span data-lang="fr">N° de lot</span></div>
+            <div><strong>BA/CQ/PF1326</strong><span data-lang="ar">مرجع النشرية</span><span data-lang="fr">Réf. du bulletin</span></div>
+            <div><strong>13/11/2026</strong><span data-lang="ar">تاريخ الصنع</span><span data-lang="fr">Date de fabrication</span></div>
+            <div><strong>11/2028</strong><span data-lang="ar">تاريخ الانتهاء</span><span data-lang="fr">Date de péremption</span></div>
+          </div>
+        </div>
+        <div>
+          <a class="qc-doc" href="analyse/bulletin-analyse-sokkar-stop.jpg" target="_blank" rel="noopener">
+            <img src="analyse/bulletin-analyse-sokkar-stop.jpg" alt="Bulletin d'analyse Sokkar Stop - Laboratoires MEDICKA" loading="lazy" width="1445" height="2000">
+          </a>
+          <div class="qc-verdict"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="m9 12 2 2 4-4"/></svg><span data-lang="ar">النتيجة: مطابق</span><span data-lang="fr">Résultat : conforme</span></div>
+          <div class="qc-actions">
+            <a class="btn btn-outline" href="analyse/bulletin-analyse-sokkar-stop.pdf" target="_blank" rel="noopener"><span data-lang="ar">تحميل النشرية (PDF)</span><span data-lang="fr">Télécharger le bulletin (PDF)</span></a>
+          </div>
+          <p class="qc-note"><span data-lang="ar">الوثيقة الأصلية الصادرة عن مخابر MEDICKA.</span><span data-lang="fr">Document original émis par les Laboratoires MEDICKA.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- GALERIE -->
   <section class="gallery" id="galerie">
     <div class="wrap">
@@ -1151,6 +1230,7 @@ fbq('track','PageView');
         <h5><span data-lang="ar">روابط</span><span data-lang="fr">Navigation</span></h5>
         <a href="#product"><span data-lang="ar">المنتج</span><span data-lang="fr">Le produit</span></a>
         <a href="#usage"><span data-lang="ar">طريقة الاستعمال</span><span data-lang="fr">Utilisation</span></a>
+        <a href="#analyse"><span data-lang="ar">التحليل المخبري</span><span data-lang="fr">Analyse labo</span></a>
         <a href="#shop"><span data-lang="ar">الأسعار</span><span data-lang="fr">Tarifs</span></a>
         <a href="app/"><span data-lang="ar">التطبيق</span><span data-lang="fr">L'appli</span></a>
         <a href="#faq"><span data-lang="ar">الأسئلة الشائعة</span><span data-lang="fr">FAQ</span></a>
