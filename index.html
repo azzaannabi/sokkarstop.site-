@@ -1281,13 +1281,9 @@ fbq('track','PageView');
       html.setAttribute('lang', lang);
       html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
       langBtns.forEach(b=>b.classList.toggle('active', b===btn));
-      try{ localStorage.setItem('ss_lang', lang); }catch(err){}
     });
   });
-  try{
-    const saved = localStorage.getItem('ss_lang');
-    if(saved === 'fr'){ document.querySelector('[data-set-lang="fr"]').click(); }
-  }catch(err){}
+  // le site s'ouvre toujours en arabe (pas de mémorisation de la langue)
 
   // ---- menu mobile ----
   const headerEl = document.querySelector('header');
