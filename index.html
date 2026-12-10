@@ -1447,6 +1447,20 @@ fbq('track','PageView');
     form.addEventListener('reset', ()=>say(''));
   })();
 
+  // ---- envoi des commandes en arrière-plan (file d'attente locale, renvoi automatique) ----
+  const PENDING_KEY = 'pendingOrders';
+  function getPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]'); }catch(e){ return []; } }
+  function setPending(list){ try{ localStorage.setItem(PENDING_KEY, JSON.stringify(list)); }catch(e){} }
+  function sendOrder(p, tries){
+    tries = tries || 0;
+    fetch(SHEET_WEBHOOK_URL, { method:'POST', mode:'no-cors', keepalive:true,
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(p) })
+    .then(()=>{ setPending(getPending().filter(o=>o.oid!==p.oid)); })
+    .catch(()=>{ if(tries < 3) setTimeout(()=>sendOrder(p, tries+1), 3000*(tries+1)); });
+  }
+  function queueOrder(p){ const l = getPending(); l.push(p); setPending(l); sendOrder(p); }
+  getPending().forEach(p=>sendOrder(p)); // renvoie une commande restée bloquée (réseau coupé) à la visite suivante
+
   form.addEventListener('submit', (e)=>{
     e.preventDefault();
     if(!form.checkValidity()){
@@ -1468,32 +1482,20 @@ fbq('track','PageView');
     };
 
     errorMsg.style.display = 'none';
-    confirmMsg.classList.remove('show');
-    submitBtn.disabled = true;
     try{ fbq('track','InitiateCheckout'); }catch(err){}
 
-    fetch(SHEET_WEBHOOK_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    })
-    .then(()=>{
-      try{
-        fbq('track','Purchase',{value: payload.total, currency:'TND', content_name:'Sokkar Stop '+(payload.format||''), num_items: parseInt(payload.qty,10)||1});
-      }catch(err){}
-      confirmMsg.classList.add('show');
-      confirmMsg.scrollIntoView({behavior:'smooth', block:'nearest'});
-      form.reset(); updateSummary();
-      updateSummary();
-    })
-    .catch(()=>{
-      errorMsg.style.display = 'block';
-      errorMsg.scrollIntoView({behavior:'smooth', block:'nearest'});
-    })
-    .finally(()=>{
-      submitBtn.disabled = false;
-    });
+    // Validation instantanée : on confirme tout de suite au client,
+    // l'envoi vers le Google Sheet se fait en arrière-plan (avec nouvel essai si besoin).
+    payload.oid = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    queueOrder(payload);
+    try{
+      fbq('track','Purchase',{value: payload.total, currency:'TND', content_name:'Sokkar Stop '+(payload.format||''), num_items: parseInt(payload.qty,10)||1});
+    }catch(err){}
+    confirmMsg.classList.add('show');
+    confirmMsg.scrollIntoView({behavior:'smooth', block:'nearest'});
+    form.reset(); updateSummary();
+    submitBtn.disabled = true;
+    setTimeout(()=>{ submitBtn.disabled = false; }, 3000); // évite les doubles clics
   });
 </script>
 
