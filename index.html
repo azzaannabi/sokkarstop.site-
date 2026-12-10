@@ -1286,8 +1286,8 @@ fbq('track','PageView');
 
 <div class="sticky-cta" id="stickyCta">
   <a href="#order" class="btn btn-primary">
-    <span data-lang="ar">اطلب الآن — 49 د.ت <small>· توصيل مجاني</small></span>
-    <span data-lang="fr">Commander — 49 DT <small>· livraison gratuite</small></span>
+    <span data-lang="ar"><span class="cta-label">اطلب الآن</span> — <span class="cta-price">49</span> د.ت <small>· توصيل مجاني</small></span>
+    <span data-lang="fr"><span class="cta-label">Commander</span> — <span class="cta-price">49</span> DT <small>· livraison gratuite</small></span>
   </a>
 </div>
 
@@ -1331,6 +1331,11 @@ fbq('track','PageView');
     const t = calcTotal(qtySel.value);
     document.getElementById('sumSub').textContent = t;
     document.getElementById('sumTotal').textContent = t;
+    const isPack = qtySel.value === '2';
+    document.querySelectorAll('#stickyCta .cta-price').forEach(el => el.textContent = t);
+    const lbl = document.querySelectorAll('#stickyCta .cta-label');
+    if(lbl[0]) lbl[0].textContent = isPack ? 'عرض قنينتين' : 'اطلب الآن';
+    if(lbl[1]) lbl[1].textContent = isPack ? 'Pack 2 flacons' : 'Commander';
     fmtInput.value = qtySel.value === '2' ? 'Pack 2 x 30ml — 78 DT (-20%)' : '30ml — 49 DT';
   }
   qtyInputs.forEach(i => i.addEventListener('change', updateSummary));
