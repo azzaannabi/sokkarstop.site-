@@ -356,6 +356,9 @@
     padding:16px;border-radius:2px;font-size:0.9rem;margin-top:16px;text-align:center;
   }
   .confirm-msg.show{display:block;}
+  .field.bad input,.field.bad textarea{border-color:#c62828;box-shadow:0 0 0 2px rgba(198,40,40,.25);}
+  .form-err{color:#c62828;font-weight:700;font-size:.9rem;text-align:center;margin:0 0 10px;}
+  .form-err[hidden]{display:none;}
 
   /* precautions */
   .precautions{
@@ -678,7 +681,7 @@ fbq('track','PageView');
         </div>
         <div class="order-form">
           <div class="order-photo"><img src="product-30ml.jpg" alt="SOKKAR STOP 30ml" width="480" height="640" fetchpriority="high"></div>
-          <form id="orderForm">
+          <form id="orderForm" novalidate>
             <div class="form-head">
               <strong><span data-lang="ar">اطلب Sokkar Stop — 30 مل</span><span data-lang="fr">Commander Sokkar Stop — 30 ml</span></strong>
               <span>49 <span data-lang="ar">د.ت</span><span data-lang="fr">DT</span> · <span class="free-tag"><span data-lang="ar">توصيل مجاني · الدفع عند الاستلام</span><span data-lang="fr">livraison gratuite · paiement à la réception</span></span></span>
@@ -690,7 +693,7 @@ fbq('track','PageView');
             <div class="form-row">
               <div class="field">
                 <label><span data-lang="ar">رقم الهاتف</span><span data-lang="fr">Téléphone</span></label>
-                <input type="tel" name="phone" required pattern="[0-9+ ]{8,}" inputmode="tel" autocomplete="tel" placeholder="XX XXX XXX">
+                <input type="tel" name="phone" required inputmode="tel" autocomplete="tel" placeholder="XX XXX XXX">
                 <small class="wa-note" style="display:block;margin-top:4px;font-size:11px;opacity:.7"><span data-lang="ar">برقمك يمكن نتواصلو معاك على واتساب بخصوص طلبك.</span><span data-lang="fr">Avec ton numéro, on peut te contacter sur WhatsApp au sujet de ta commande.</span></small>
               </div>
               <div class="field">
@@ -731,6 +734,10 @@ fbq('track','PageView');
               <div class="sum-row"><span><span data-lang="ar">التوصيل</span><span data-lang="fr">Livraison</span></span><span class="free-tag"><span data-lang="ar">مجاني</span><span data-lang="fr">Gratuite</span></span></div>
               <div class="sum-row total"><span><span data-lang="ar">المبلغ عند الاستلام</span><span data-lang="fr">À payer à la réception</span></span><span><b class="num" id="sumTotal">49</b> <span class="cur"><span data-lang="ar">د.ت</span><span data-lang="fr">DT</span></span></span></div>
             </div>
+            <p class="form-err" id="formErr" role="alert" hidden>
+              <span data-lang="ar">⚠️ الطلب لم يُرسل: أكمل الخانات المحددة بالأحمر (رقم الهاتف 8 أرقام على الأقل).</span>
+              <span data-lang="fr">⚠️ Commande non envoyée : remplis les cases en rouge (téléphone : 8 chiffres minimum).</span>
+            </p>
             <button type="submit" class="btn btn-primary submit-btn">
               <span data-lang="ar">تأكيد الطلب — الدفع عند الاستلام</span><span data-lang="fr">Confirmer — je paie à la réception</span>
             </button>
@@ -1388,6 +1395,13 @@ fbq('track','PageView');
     });
   });
 
+  // ---- barre « Commander » du bas : cachée dès que le formulaire est à l'écran (évite de la confondre avec « Confirmer ») ----
+  (function(){
+    const bar = document.getElementById('stickyCta'), f = document.getElementById('orderForm');
+    if(!bar || !f || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(es => bar.classList.toggle('hide', es[es.length-1].isIntersecting)).observe(f);
+  })();
+
   // ---- order form ----
   // Remplace cette URL par celle obtenue lors du déploiement de ton Google Apps Script (voir guide fourni).
   const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwywgoRu_s38WT452EWEU5wbhepLFb6PWInsSi38V08VZTmJFI5cQpQy2BJSPR6PCfwiA/exec';
@@ -1461,16 +1475,33 @@ fbq('track','PageView');
   function queueOrder(p){ const l = getPending(); l.push(p); setPending(l); sendOrder(p); }
   getPending().forEach(p=>sendOrder(p)); // renvoie une commande restée bloquée (réseau coupé) à la visite suivante
 
+  // ---- vérification des champs : erreurs visibles dans la page (les bulles du navigateur n'apparaissent pas toujours sur téléphone) ----
+  const formErr = document.getElementById('formErr');
+  const phoneInput = form.querySelector('input[name="phone"]');
+  // chiffres arabes -> chiffres latins, espaces / tirets / points retirés
+  const cleanPhone = v => v.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[^0-9+]/g, '');
+  const isBad = el => el === phoneInput ? cleanPhone(el.value).replace(/\D/g,'').length < 8 : !el.value.trim();
+  form.addEventListener('input', e=>{
+    const f = e.target.closest('.field.bad');
+    if(f && !isBad(e.target)){ f.classList.remove('bad'); if(!form.querySelector('.field.bad')) formErr.hidden = true; }
+  });
+
   form.addEventListener('submit', (e)=>{
     e.preventDefault();
-    if(!form.checkValidity()){
-      form.reportValidity();
+    const bad = [...form.querySelectorAll('[required]')].filter(el=>{
+      const b = isBad(el); el.closest('.field').classList.toggle('bad', b); return b;
+    });
+    formErr.hidden = !bad.length;
+    if(bad.length){
+      confirmMsg.classList.remove('show');
+      bad[0].scrollIntoView({behavior:'smooth', block:'center'});
+      bad[0].focus({preventScroll:true});
       return;
     }
     const data = new FormData(form);
     const payload = {
       name: data.get('name'),
-      phone: data.get('phone'),
+      phone: cleanPhone(data.get('phone')),
       city: data.get('city'),
       address: data.get('address'),
       format: data.get('format'),
