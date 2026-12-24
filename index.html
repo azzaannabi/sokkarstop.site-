@@ -611,6 +611,16 @@
     html{scroll-behavior:auto;}
     *{transition:none !important;}
   }
+  .popup{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6)}
+  .popup[hidden]{display:none}
+  .popup-box{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#fff;color:#222;border-radius:20px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .popup-check{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#1f9d55;color:#fff;font-size:38px;line-height:68px}
+  .popup-box h3{margin:0 0 6px;font-size:26px}
+  .popup-box p{margin:0 0 14px}
+  .popup-lead{font-weight:700;font-size:18px}
+  .popup-box .btn{width:100%;justify-content:center}
+  .popup-box .popup-help{margin:14px 0 0;font-size:13px;opacity:.75}
+  .popup-help a{text-decoration:underline}
 </style>
 <!-- Meta Pixel -->
 <script>
@@ -749,10 +759,6 @@ fbq('track','PageView');
               <span class="item"><span data-lang="ar">توصيل مجاني</span><span data-lang="fr">Livraison gratuite</span></span>
               <span class="item"><span data-lang="ar">الدفع عند الاستلام</span><span data-lang="fr">Paiement à la réception</span></span>
               <span class="item"><span data-lang="ar">تأكيد بالهاتف</span><span data-lang="fr">Confirmation par téléphone</span></span>
-            </div>
-            <div class="confirm-msg" id="confirmMsg">
-              <span data-lang="ar">شكراً لك! تم استلام طلبك بنجاح ✅ سنتصل بك قريباً لتأكيده، يرجى إبقاء هاتفك قريباً منك. للاستفسار: <a href="https://wa.me/21652896961" target="_blank" rel="noopener">واتساب</a></span>
-              <span data-lang="fr">Merci ! Ta commande est bien reçue ✅ Nous t'appelons bientôt pour la confirmer : garde ton téléphone à portée de main. Une question ? <a href="https://wa.me/21652896961" target="_blank" rel="noopener">WhatsApp</a></span>
             </div>
             <div class="confirm-msg" id="errorMsg" style="display:none;">
               <span data-lang="ar">حدث خطأ، يرجى المحاولة مرة أخرى أو مراسلتنا على <a href="https://wa.me/21652896961" target="_blank" rel="noopener">واتساب</a>.</span>
@@ -1298,6 +1304,18 @@ fbq('track','PageView');
   </a>
 </div>
 
+  <!-- fenêtre de remerciement après une commande -->
+  <div class="popup" id="confirmPopup" hidden>
+    <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+      <div class="popup-check" aria-hidden="true">✓</div>
+      <h3 id="popupTitle"><span data-lang="ar">شكراً لك!</span><span data-lang="fr">Merci !</span></h3>
+      <p class="popup-lead"><span data-lang="ar">تم قبول طلبك بنجاح.</span><span data-lang="fr">Ta commande est bien acceptée.</span></p>
+      <p><span data-lang="ar">سنتصل بك قريباً لتأكيده، يرجى إبقاء هاتفك قريباً منك.</span><span data-lang="fr">Nous t'appelons bientôt pour la confirmer : garde ton téléphone à portée de main.</span></p>
+      <button type="button" class="btn btn-primary" id="popupClose"><span data-lang="ar">حسناً</span><span data-lang="fr">D'accord</span></button>
+      <p class="popup-help"><span data-lang="ar">للاستفسار: <a href="https://wa.me/21652896961" target="_blank" rel="noopener">واتساب</a></span><span data-lang="fr">Une question ? <a href="https://wa.me/21652896961" target="_blank" rel="noopener">WhatsApp</a></span></p>
+    </div>
+  </div>
+
 <script>
   // ---- language toggle ----
   const html = document.documentElement;
@@ -1412,7 +1430,12 @@ fbq('track','PageView');
       if(_c) localStorage.setItem('ref',JSON.stringify({c:_c,t:Date.now()})); } }catch(e){}
   function getRef(){ try{ const r=JSON.parse(localStorage.getItem('ref')||'null'); if(r&&r.c&&Date.now()-r.t<30*864e5) return r.c; }catch(e){} return ''; }
   const form = document.getElementById('orderForm');
-  const confirmMsg = document.getElementById('confirmMsg');
+  const popup = document.getElementById('confirmPopup');
+  const popupClose = document.getElementById('popupClose');
+  function closePopup(){ popup.hidden = true; document.body.style.overflow = ''; }
+  popupClose.addEventListener('click', closePopup);
+  popup.addEventListener('click', e=>{ if(e.target === popup) closePopup(); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !popup.hidden) closePopup(); });
   const errorMsg = document.getElementById('errorMsg');
   const submitBtn = form.querySelector('.submit-btn');
 
@@ -1493,7 +1516,6 @@ fbq('track','PageView');
     });
     formErr.hidden = !bad.length;
     if(bad.length){
-      confirmMsg.classList.remove('show');
       bad[0].scrollIntoView({behavior:'smooth', block:'center'});
       bad[0].focus({preventScroll:true});
       return;
@@ -1522,8 +1544,9 @@ fbq('track','PageView');
     try{
       fbq('track','Purchase',{value: payload.total, currency:'TND', content_name:'Sokkar Stop '+(payload.format||''), num_items: parseInt(payload.qty,10)||1});
     }catch(err){}
-    confirmMsg.classList.add('show');
-    confirmMsg.scrollIntoView({behavior:'smooth', block:'nearest'});
+    popup.hidden = false;
+    document.body.style.overflow = 'hidden';
+    popupClose.focus({preventScroll:true});
     form.reset(); updateSummary();
     submitBtn.disabled = true;
     setTimeout(()=>{ submitBtn.disabled = false; }, 3000); // évite les doubles clics
